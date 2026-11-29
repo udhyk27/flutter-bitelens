@@ -54,7 +54,7 @@ class NutritionParser {
 class HistoryWeeklyChart extends StatelessWidget {
   final List<Map<String, dynamic>> weeklyHistory;
   final double? tdee;
-  const HistoryWeeklyChart({required this.weeklyHistory, this.tdee});
+  const HistoryWeeklyChart({super.key, required this.weeklyHistory, this.tdee});
 
   @override
   Widget build(BuildContext context) {
@@ -203,6 +203,7 @@ class HistoryCard extends StatelessWidget {
   final VoidCallback onFavoriteToggle;
 
   const HistoryCard({
+    super.key,
     required this.id,
     required this.imagePath,
     required this.result,
@@ -580,7 +581,7 @@ class HistoryCard extends StatelessWidget {
 
 class NutritionCard extends StatelessWidget {
   final String result;
-  const NutritionCard({required this.result});
+  const NutritionCard({super.key, required this.result});
 
   @override
   Widget build(BuildContext context) {
@@ -812,6 +813,7 @@ class NutritionBadge extends StatelessWidget {
   final String label, value;
   final Color color;
   const NutritionBadge({
+    super.key,
     required this.label,
     required this.value,
     required this.color,
