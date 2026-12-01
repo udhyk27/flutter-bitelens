@@ -743,7 +743,7 @@ class _ResultScreenState extends State<ResultScreen>
   }
 }
 
-cla 프레임 페인터 ───────────────────────────────────────────────
+// ─── 스캔 프레임 페인터 ───────────────────────────────────────────────
 
 class _FramePainter extends CustomPainter {
   @override

@@ -9,8 +9,6 @@ class AnalysisErrorCard extends StatelessWidget {
 
   const AnalysisErrorCard({
     super.key,
-    super.key,
-    super.key,
     required this.message,
     required this.onRetry,
   });
@@ -83,7 +81,6 @@ class ResultHeroSummary extends StatelessWidget {
   final String meal;
 
   const ResultHeroSummary({
-    super.key,
     super.key,
     required this.analysis,
     required this.tdee,
