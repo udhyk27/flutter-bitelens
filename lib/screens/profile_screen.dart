@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bitelens/l10n/app_locale.dart';
 import '../services/database_service.dart';
+import '../widgets/profile_components.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -264,7 +265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 28),
 
               // ─── 신체 정보 ────────────────────────────────
-              _SectionHeader(title: context.tr('신체 정보')),
+              ProfileSectionHeader(title: context.tr('신체 정보')),
               const SizedBox(height: 12),
               Container(
                 decoration: BoxDecoration(
@@ -293,7 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                         const Spacer(),
-                        _GenderToggle(
+                        GenderToggle(
                           value: _selectedGender,
                           onChanged: (val) async {
                             setState(() => _selectedGender = val);
@@ -304,12 +305,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    _HairLine(),
+                    ProfileHairLine(),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                          child: _BodyInputField(
+                          child: BodyInputField(
                             controller: _ageController,
                             label: context.tr('나이'),
                             unit: context.tr('세'),
@@ -321,7 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _BodyInputField(
+                          child: BodyInputField(
                             controller: _heightController,
                             label: context.tr('키'),
                             unit: 'cm',
@@ -333,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _BodyInputField(
+                          child: BodyInputField(
                             controller: _weightController,
                             label: context.tr('몸무게'),
                             unit: 'kg',
@@ -346,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    _HairLine(),
+                    ProfileHairLine(),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -403,7 +404,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               // ─── BMI / BMR 결과 ───────────────────────────
               if (_bmi != null && _bmr != null && _tdee != null) ...[
-                _SectionHeader(title: context.tr('분석 결과')),
+                ProfileSectionHeader(title: context.tr('분석 결과')),
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
@@ -466,7 +467,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      _BmiGaugeBar(bmi: _bmi!),
+                      BmiGaugeBar(bmi: _bmi!),
                       const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -508,7 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _MetricCard(
+                      child: ProfileMetricCard(
                         label: context.tr('기초대사량'),
                         sublabel: 'BMR',
                         value: _bmr!.toStringAsFixed(0),
@@ -522,7 +523,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _MetricCard(
+                      child: ProfileMetricCard(
                         label: context.tr('일일 권장칼로리'),
                         sublabel: 'TDEE',
                         value: _tdee!.toStringAsFixed(0),
@@ -551,7 +552,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 24),
 
                 // ─── 매크로 목표 ──────────────────────────────
-                _SectionHeader(title: context.tr('매크로 목표')),
+                ProfileSectionHeader(title: context.tr('매크로 목표')),
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
@@ -624,21 +625,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _MacroGoalCol(
+                            child: MacroGoalColumn(
                               label: context.tr('탄수화물'),
                               grams: _carbGoal,
                               color: Colors.blue.shade300,
                             ),
                           ),
                           Expanded(
-                            child: _MacroGoalCol(
+                            child: MacroGoalColumn(
                               label: context.tr('단백질'),
                               grams: _proteinGoal,
                               color: Colors.green.shade400,
                             ),
                           ),
                           Expanded(
-                            child: _MacroGoalCol(
+                            child: MacroGoalColumn(
                               label: context.tr('지방'),
                               grams: _fatGoal,
                               color: Colors.orange.shade300,
@@ -694,7 +695,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
 
               // ─── 몸무게 기록 ──────────────────────────────
-              _SectionHeader(title: context.tr('몸무게 기록')),
+              ProfileSectionHeader(title: context.tr('몸무게 기록')),
               const SizedBox(height: 12),
 
               // 입력 행
@@ -781,7 +782,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: Colors.white.withValues(alpha: 0.06),
                     ),
                   ),
-                  child: _WeightChart(logs: _weightLog),
+                  child: ProfileWeightChart(logs: _weightLog),
                 ),
                 const SizedBox(height: 12),
 
@@ -937,483 +938,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── 몸무게 라인 차트 ──────────────────────────────────────────────────
-
-class _WeightChart extends StatelessWidget {
-  final List<Map<String, dynamic>> logs;
-  const _WeightChart({required this.logs});
-
-  @override
-  Widget build(BuildContext context) {
-    if (logs.length < 2) {
-      return Center(
-        child: Text(
-          context.tr('2개 이상 기록 시 그래프가 표시됩니다'),
-          style: TextStyle(color: Colors.white24, fontSize: 12),
-        ),
-      );
-    }
-    final weights = logs.map((e) => (e['weight'] as num).toDouble()).toList();
-    final minW = weights.reduce((a, b) => a < b ? a : b) - 1;
-    final maxW = weights.reduce((a, b) => a > b ? a : b) + 1;
-    return CustomPaint(
-      painter: _ChartPainter(weights: weights, minW: minW, range: maxW - minW),
-      size: Size.infinite,
-    );
-  }
-}
-
-class _ChartPainter extends CustomPainter {
-  final List<double> weights;
-  final double minW;
-  final double range;
-  const _ChartPainter({
-    required this.weights,
-    required this.minW,
-    required this.range,
-  });
-
-  Offset _toOffset(int i, Size size) {
-    final x = weights.length == 1
-        ? size.width / 2
-        : i / (weights.length - 1) * size.width;
-    final y = range == 0
-        ? size.height / 2
-        : size.height - ((weights[i] - minW) / range * size.height);
-    return Offset(x, y.clamp(4.0, size.height - 4.0));
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (weights.length < 2) return;
-
-    // 채우기
-    final fillPath = Path()..moveTo(0, size.height);
-    for (int i = 0; i < weights.length; i++) {
-      final o = _toOffset(i, size);
-      fillPath.lineTo(o.dx, o.dy);
-    }
-    fillPath.lineTo(size.width, size.height);
-    fillPath.close();
-    canvas.drawPath(
-      fillPath,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.deepOrange.withValues(alpha: 0.3),
-            Colors.deepOrange.withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-        ..style = PaintingStyle.fill,
-    );
-
-    // 라인
-    final linePath = Path();
-    for (int i = 0; i < weights.length; i++) {
-      final o = _toOffset(i, size);
-      if (i == 0) {
-        linePath.moveTo(o.dx, o.dy);
-      } else {
-        linePath.lineTo(o.dx, o.dy);
-      }
-    }
-    canvas.drawPath(
-      linePath,
-      Paint()
-        ..color = Colors.deepOrange
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // 점
-    for (int i = 0; i < weights.length; i++) {
-      final o = _toOffset(i, size);
-      canvas.drawCircle(o, 4, Paint()..color = const Color(0xFF111111));
-      canvas.drawCircle(o, 3, Paint()..color = Colors.deepOrange);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
-}
-
-// ─── 공통 위젯 ────────────────────────────────────────────────────────
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  const _SectionHeader({required this.title});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 4),
-    child: Text(
-      title.toUpperCase(),
-      style: const TextStyle(
-        color: Colors.white30,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 2,
-      ),
-    ),
-  );
-}
-
-class _MacroGoalCol extends StatelessWidget {
-  final String label;
-  final double? grams;
-  final Color color;
-  const _MacroGoalCol({
-    required this.label,
-    required this.grams,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white30, fontSize: 11),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              grams != null ? grams!.toStringAsFixed(0) : '-',
-              style: TextStyle(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                height: 1,
-              ),
-            ),
-            const SizedBox(width: 2),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 2),
-              child: Text(
-                'g',
-                style: TextStyle(color: Colors.white38, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _HairLine extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) =>
-      Container(height: 0.5, color: Colors.white.withValues(alpha: 0.06));
-}
-
-class _GenderToggle extends StatelessWidget {
-  final String value;
-  final ValueChanged<String> onChanged;
-  const _GenderToggle({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: ['남성', '여성'].map((g) {
-          final selected = value == g;
-          return GestureDetector(
-            onTap: () => onChanged(g),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: selected ? Colors.deepOrange : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                context.tr(g),
-                style: TextStyle(
-                  color: selected ? Colors.white : Colors.white38,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-class _BodyInputField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label, unit;
-  final ValueChanged<String> onChanged;
-  const _BodyInputField({
-    required this.controller,
-    required this.label,
-    required this.unit,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white30,
-            fontSize: 11,
-            letterSpacing: 1,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
-          child: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            onChanged: onChanged,
-            style: const TextStyle(color: Colors.white, fontSize: 15),
-            textAlign: TextAlign.center,
-            decoration: InputDecoration(
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 10,
-                horizontal: 8,
-              ),
-              border: InputBorder.none,
-              hintText: unit,
-              hintStyle: const TextStyle(color: Colors.white12, fontSize: 13),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BmiGaugeBar extends StatelessWidget {
-  final double bmi;
-  const _BmiGaugeBar({required this.bmi});
-
-  @override
-  Widget build(BuildContext context) {
-    final clamped = bmi.clamp(15.0, 35.0);
-    final fraction = (clamped - 15.0) / 20.0;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return SizedBox(
-          height: 8,
-          child: Stack(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF64B5F6),
-                      Color(0xFF81C784),
-                      Color(0xFFFFB74D),
-                      Color(0xFFE57373),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: (width * fraction - 4).clamp(0, width - 8),
-                top: -1,
-                child: Container(
-                  width: 8,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(3),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  final String label, sublabel, value, unit, tooltip;
-  final IconData icon;
-  final Color color;
-
-  const _MetricCard({
-    required this.label,
-    required this.sublabel,
-    required this.value,
-    required this.unit,
-    required this.icon,
-    required this.color,
-    required this.tooltip,
-  });
-
-  void _showTooltip(BuildContext outerContext) {
-    // 다이얼로그 열기 전에 포커스 먼저 해제
-    FocusScope.of(outerContext).unfocus();
-    showDialog(
-      context: outerContext,
-      builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF1A1A1A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: color, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    sublabel,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
-              ),
-              const SizedBox(height: 16),
-              Container(height: 0.5, color: Colors.white12),
-              const SizedBox(height: 16),
-              Text(
-                tooltip,
-                style: const TextStyle(
-                  color: Colors.white60,
-                  fontSize: 13,
-                  height: 1.7,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(outerContext),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.07),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      outerContext.tr('확인'),
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 16),
-              const SizedBox(width: 6),
-              Text(
-                sublabel,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 11,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => _showTooltip(context),
-                child: const Icon(
-                  Icons.help_outline,
-                  color: Colors.white12,
-                  size: 15,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            unit,
-            style: const TextStyle(color: Colors.white24, fontSize: 12),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white38, fontSize: 11),
-          ),
-        ],
       ),
     );
   }
