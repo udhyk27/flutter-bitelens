@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../services/database_service.dart';
 import '../services/export_service.dart';
 import '../l10n/app_locale.dart';
+import '../widgets/settings_components.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -142,11 +143,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 28),
 
               // 분석 설정
-              _SectionHeader(title: context.tr('분석 설정')),
+              SettingsSectionHeader(title: context.tr('분석 설정')),
               const SizedBox(height: 12),
-              _SettingsCard(
+              SettingsCard(
                 children: [
-                  _ToggleItem(
+                  SettingsToggleItem(
                     icon: Icons.history_outlined,
                     title: context.tr('분석 기록 저장'),
                     subtitle: context.tr('분석 결과를 기기에 저장합니다'),
@@ -156,8 +157,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       await _saveSetting('save_history', val); // 기기 저장
                     },
                   ),
-                  _Divider(),
-                  _ToggleItem(
+                  SettingsDivider(),
+                  SettingsToggleItem(
                     icon: Icons.hd_outlined,
                     title: context.tr('상세분석'),
                     subtitle: context.tr('응답이 느려질 수 있습니다'),
@@ -173,11 +174,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 24),
 
               // 언어 설정
-              _SectionHeader(title: context.tr('언어')),
+              SettingsSectionHeader(title: context.tr('언어')),
               const SizedBox(height: 12),
-              _SettingsCard(
+              SettingsCard(
                 children: [
-                  _SelectItem(
+                  SettingsSelectItem(
                     icon: Icons.language_outlined,
                     title: context.tr('앱 언어'),
                     value: _appLanguageName,
@@ -190,8 +191,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       await prefs.setString('app_language', code);
                     },
                   ),
-                  _Divider(),
-                  _SelectItem(
+                  SettingsDivider(),
+                  SettingsSelectItem(
                     icon: Icons.translate,
                     title: context.tr('응답 언어'),
                     value: _selectedLanguage,
@@ -208,26 +209,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 24),
 
               // 데이터
-              _SectionHeader(title: context.tr('데이터')),
+              SettingsSectionHeader(title: context.tr('데이터')),
               const SizedBox(height: 12),
-              _SettingsCard(
+              SettingsCard(
                 children: [
-                  _ActionItem(
+                  SettingsActionItem(
                     icon: Icons.file_download_outlined,
                     title: context.tr('데이터 내보내기 (CSV)'),
                     subtitle: context.tr('분석 기록을 CSV 파일로 공유'),
                     onTap: _exportCsv,
                   ),
-                  _Divider(),
-                  _ActionItem(
+                  SettingsDivider(),
+                  SettingsActionItem(
                     icon: Icons.delete_sweep_outlined,
                     title: context.tr('분석 기록 전체 삭제'),
                     titleColor: Colors.red.shade300,
                     iconColor: Colors.red.shade300,
                     onTap: () => _showClearHistoryDialog(),
                   ),
-                  _Divider(),
-                  _ActionItem(
+                  SettingsDivider(),
+                  SettingsActionItem(
                     icon: Icons.delete_forever_outlined,
                     title: context.tr('앱 데이터 전체 삭제'),
                     subtitle: context.tr('프로필, 체중 기록, 분석 기록, 설정을 모두 삭제'),
@@ -241,11 +242,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 24),
 
               // 앱 정보
-              _SectionHeader(title: context.tr('앱 정보')),
+              SettingsSectionHeader(title: context.tr('앱 정보')),
               const SizedBox(height: 12),
-              _SettingsCard(
+              SettingsCard(
                 children: [
-                  _ActionItem(
+                  SettingsActionItem(
                     icon: Icons.description_outlined,
                     title: context.tr('개인정보 처리방침'),
                     subtitle: hasPrivacyUrl ? null : context.tr('링크를 준비 중이에요'),
@@ -263,8 +264,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           }
                         : null,
                   ),
-                  _Divider(),
-                  _ActionItem(
+                  SettingsDivider(),
+                  SettingsActionItem(
                     icon: Icons.policy_outlined,
                     title: context.tr('이용약관'),
                     subtitle: hasTermsUrl ? null : context.tr('링크를 준비 중이에요'),
@@ -282,8 +283,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           }
                         : null,
                   ),
-                  _Divider(),
-                  _ActionItem(
+                  SettingsDivider(),
+                  SettingsActionItem(
                     icon: Icons.info_outline,
                     title: context.tr('오픈소스 라이선스'),
                     onTap: () {
@@ -434,223 +435,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return uri != null &&
         (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.host.isNotEmpty;
-  }
-}
-
-// 섹션 헤더
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  const _SectionHeader({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        title.toUpperCase(),
-        style: const TextStyle(
-          color: Colors.white30,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 2,
-        ),
-      ),
-    );
-  }
-}
-
-// 설정 카드 컨테이너
-class _SettingsCard extends StatelessWidget {
-  final List<Widget> children;
-  const _SettingsCard({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Column(children: children),
-    );
-  }
-}
-
-// 토글 아이템
-class _ToggleItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _ToggleItem({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white38, size: 20),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(color: Colors.white24, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: Colors.deepOrange,
-            activeTrackColor: Colors.deepOrange.withValues(alpha: 0.3),
-            inactiveThumbColor: Colors.white24,
-            inactiveTrackColor: Colors.white10,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// 선택 아이템
-class _SelectItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String value;
-  final List<String> options;
-  final ValueChanged<String> onChanged;
-
-  const _SelectItem({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.options,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.white38, size: 20),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(color: Colors.white70, fontSize: 14),
-            ),
-          ),
-          DropdownButton<String>(
-            value: value,
-            dropdownColor: const Color(0xFF1A1A1A),
-            underline: const SizedBox(),
-            icon: const Icon(
-              Icons.chevron_right,
-              color: Colors.white24,
-              size: 18,
-            ),
-            style: const TextStyle(color: Colors.white54, fontSize: 13),
-            items: options
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (val) => val != null ? onChanged(val) : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// 액션 아이템
-class _ActionItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final Color titleColor;
-  final Color iconColor;
-  final VoidCallback? onTap;
-
-  const _ActionItem({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.titleColor = Colors.white70,
-    this.iconColor = Colors.white38,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, color: enabled ? iconColor : Colors.white12, size: 20),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: enabled ? titleColor : Colors.white24,
-                      fontSize: 14,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(
-                        color: Colors.white30,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: Colors.white12, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// 구분선
-class _Divider extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(left: 54),
-      height: 0.5,
-      color: Colors.white.withValues(alpha: 0.06),
-    );
   }
 }
