@@ -69,11 +69,7 @@ class HistorySearchFilterBar extends StatelessWidget {
                     onTap: onClearSearch,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Icon(
-                        Icons.close,
-                        color: Colors.white38,
-                        size: 16,
-                      ),
+                      child: Icon(Icons.close, color: Colors.white38, size: 16),
                     ),
                   ),
               ],
