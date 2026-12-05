@@ -8,16 +8,6 @@ import 'package:bitelens/l10n/app_locale.dart';
 import 'package:bitelens/widgets/history_components.dart';
 import 'package:bitelens/widgets/history_search_filter_bar.dart';
 
-enum HistoryDateFilter {
-  all('전체'),
-  today('오늘'),
-  week('7일'),
-  month('30일');
-
-  const HistoryDateFilter(this.label);
-  final String label;
-}
-
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
