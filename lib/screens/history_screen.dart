@@ -6,6 +6,7 @@ import 'package:bitelens/widgets/analysis_edit_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bitelens/l10n/app_locale.dart';
 import 'package:bitelens/widgets/history_components.dart';
+import 'package:bitelens/widgets/history_search_filter_bar.dart';
 
 enum HistoryDateFilter {
   all('전체'),
