@@ -7,13 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bitelens/l10n/app_locale.dart';
 import 'package:bitelens/widgets/history_components.dart';
 
-enum _DateFilter {
+enum HistoryDateFilter {
   all('전체'),
   today('오늘'),
   week('7일'),
   month('30일');
 
-  const _DateFilter(this.label);
+  const HistoryDateFilter(this.label);
   final String label;
 }
 
@@ -42,22 +42,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   final _searchController = TextEditingController();
   String _searchQuery = '';
-  _DateFilter _dateFilter = _DateFilter.all;
+  HistoryDateFilter _dateFilter = HistoryDateFilter.all;
   Timer? _debounce;
 
   bool get _isFiltering =>
-      _searchQuery.isNotEmpty || _dateFilter != _DateFilter.all;
+      _searchQuery.isNotEmpty || _dateFilter != HistoryDateFilter.all;
 
   DateTime? get _since {
     final now = DateTime.now();
     switch (_dateFilter) {
-      case _DateFilter.today:
+      case HistoryDateFilter.today:
         return DateTime(now.year, now.month, now.day);
-      case _DateFilter.week:
+      case HistoryDateFilter.week:
         return now.subtract(const Duration(days: 7));
-      case _DateFilter.month:
+      case HistoryDateFilter.month:
         return now.subtract(const Duration(days: 30));
-      case _DateFilter.all:
+      case HistoryDateFilter.all:
         return null;
     }
   }
@@ -86,7 +86,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     });
   }
 
-  void _setDateFilter(_DateFilter f) {
+  void _setDateFilter(HistoryDateFilter f) {
     if (f == _dateFilter) return;
     setState(() => _dateFilter = f);
     _loadInitial();
@@ -460,96 +460,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  Widget _buildSearchFilterBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-      child: Column(
-        children: [
-          // 검색창
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 12),
-                const Icon(Icons.search, color: Colors.white38, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
-                    cursorColor: Colors.deepOrange,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: context.tr('음식 이름 검색'),
-                      hintStyle: TextStyle(color: Colors.white24, fontSize: 14),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-                if (_searchQuery.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      _debounce?.cancel();
-                      setState(() => _searchQuery = '');
-                      _loadInitial();
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Icon(Icons.close, color: Colors.white38, size: 16),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          // 날짜 필터 칩
-          Row(
-            children: _DateFilter.values.map((f) {
-              final sel = f == _dateFilter;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () => _setDateFilter(f),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: sel
-                          ? Colors.deepOrange
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: sel
-                            ? Colors.deepOrange
-                            : Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: Text(
-                      context.tr(f.label),
-                      style: TextStyle(
-                        color: sel ? Colors.white : Colors.white54,
-                        fontSize: 12,
-                        fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildSearchFilterBar() => HistorySearchFilterBar(
+    controller: _searchController,
+    searchQuery: _searchQuery,
+    dateFilter: _dateFilter,
+    onSearchChanged: _onSearchChanged,
+    onClearSearch: () {
+      _searchController.clear();
+      _debounce?.cancel();
+      setState(() => _searchQuery = "");
+      _loadInitial();
+    },
+    onDateFilterChanged: _setDateFilter,
+  );
 
   Widget _buildEmpty() {
     return Center(
