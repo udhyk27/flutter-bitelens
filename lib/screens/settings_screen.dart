@@ -203,6 +203,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       await prefs.setString('response_language', val);
                     },
                   ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: Colors.white30,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.tr(
+                              '앱 언어는 메뉴와 버튼에 적용되고, 응답 언어는 AI 음식 분석 설명에 적용돼요.',
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white38,
+                              fontSize: 12,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
 

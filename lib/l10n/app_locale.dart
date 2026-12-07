@@ -217,6 +217,8 @@ const _english = <String, String>{
   '언어': 'Language',
   '앱 언어': 'App language',
   '응답 언어': 'Analysis response language',
+  '앱 언어는 메뉴와 버튼에 적용되고, 응답 언어는 AI 음식 분석 설명에 적용돼요.':
+      'App language changes menus and buttons. Response language changes the AI food analysis text.',
   '데이터': 'Data',
   '데이터 내보내기 (CSV)': 'Export data (CSV)',
   '분석 기록을 CSV 파일로 공유': 'Share analysis history as a CSV file',
@@ -409,6 +411,8 @@ const _japanese = <String, String>{
   '언어': '言語',
   '앱 언어': 'アプリの言語',
   '응답 언어': '分析結果の言語',
+  '앱 언어는 메뉴와 버튼에 적용되고, 응답 언어는 AI 음식 분석 설명에 적용돼요.':
+      'アプリの言語はメニューやボタンに、回答言語はAIの食品分析文に適用されます。',
   '데이터': 'データ',
   '데이터 내보내기 (CSV)': 'データをエクスポート (CSV)',
   '분석 기록을 CSV 파일로 공유': '分析履歴をCSVファイルで共有',
