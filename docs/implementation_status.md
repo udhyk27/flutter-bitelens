@@ -17,10 +17,12 @@
 - 설정에서 앱 UI 언어와 AI 분석 응답 언어의 적용 범위를 한국어·영어·일본어로 안내
 - 결과 화면의 인분 선택기와 영양소 카드 컴포넌트 분리
 - 프로필 화면의 BMI·BMR·TDEE 요약 컴포넌트 분리
+- Cloud Function 완료 요청 로그에 HTTP 상태와 처리 시간을 기록
 
 ## 검증 상태
 
 - `flutter analyze`: 통과 (2026-12-09 확인)
+- `node --check functions/index.js`: 통과 (2026-12-09 확인)
 - DB 검색·필터·페이지 분할·칼로리 합계 회귀 테스트 3개 통과 (2026-11-28 확인)
 - 음식 분석 모델 및 CSV 수식 주입 방지 테스트 파일 존재
 - DB 마이그레이션, 화면 흐름, Cloud Function을 검증하는 자동화 테스트는 아직 없음
@@ -30,6 +32,6 @@
 
 1. 출시 환경에서 App Check, Functions Secret, Cloud Function 배포 및 실제 기기 분석 흐름 확인
 2. 결과 화면과 프로필 화면의 남은 UI 코드를 기능별 위젯으로 분리
-3. Cloud Function 호출량 제한 및 운영 관측 방안 검토
+3. 사용자/IP 기준 Cloud Function 호출 제한 정책 선택 및 Cloud Logging 알림 구성
 
 자세한 우선순위는 [improvement_plan.md](improvement_plan.md)를 참고하세요.

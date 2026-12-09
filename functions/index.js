@@ -1,4 +1,5 @@
 const { onRequest } = require("firebase-functions/v2/https");
+const logger = require("firebase-functions/logger");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
@@ -45,6 +46,16 @@ exports.analyzeFood = onRequest(
     // region 미지정: 기본 us-central1 유지(기존 호출 URL 불변)
   },
   async (req, res) => {
+    const requestStartedAt = Date.now();
+    // Cloud Logging에서 호출량, HTTP 오류율, 지연 시간을 집계할 수 있게
+    // 요청 완료마다 민감한 본문 없이 구조화된 요약을 남긴다.
+    res.on("finish", () => {
+      logger.info("analyzeFood request completed", {
+        httpStatus: res.statusCode,
+        durationMs: Date.now() - requestStartedAt,
+      });
+    });
+
     // POST 외 메서드는 즉시 차단(프로빙/스팸이 작업을 유발하지 않도록)
     if (req.method !== "POST") {
       res.status(405).json({ error: "Method Not Allowed" });
