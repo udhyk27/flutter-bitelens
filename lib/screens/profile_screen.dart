@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bitelens/l10n/app_locale.dart';
 import '../services/database_service.dart';
 import '../widgets/profile_components.dart';
+import '../widgets/profile_metabolism_summary.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -180,20 +181,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _deleteWeightLog(int id) async {
     await DatabaseHelper.instance.deleteWeight(id);
     await _loadWeightLog();
-  }
-
-  String _getBmiLabel(double bmi) {
-    if (bmi < 18.5) return '저체중';
-    if (bmi < 23.0) return '정상';
-    if (bmi < 25.0) return '과체중';
-    return '비만';
-  }
-
-  Color _getBmiColor(double bmi) {
-    if (bmi < 18.5) return Colors.blue.shade300;
-    if (bmi < 23.0) return Colors.green.shade400;
-    if (bmi < 25.0) return Colors.orange.shade300;
-    return Colors.red.shade400;
   }
 
   @override
@@ -404,152 +391,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               // ─── BMI / BMR 결과 ───────────────────────────
               if (_bmi != null && _bmr != null && _tdee != null) ...[
-                ProfileSectionHeader(title: context.tr('분석 결과')),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'BMI',
-                        style: TextStyle(
-                          color: Colors.white30,
-                          fontSize: 11,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            _bmi!.toStringAsFixed(1),
-                            style: TextStyle(
-                              color: _getBmiColor(_bmi!),
-                              fontSize: 40,
-                              fontWeight: FontWeight.w700,
-                              height: 1,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _getBmiColor(
-                                  _bmi!,
-                                ).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                context.tr(_getBmiLabel(_bmi!)),
-                                style: TextStyle(
-                                  color: _getBmiColor(_bmi!),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      BmiGaugeBar(bmi: _bmi!),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            context.tr('저체중'),
-                            style: const TextStyle(
-                              color: Colors.white24,
-                              fontSize: 10,
-                            ),
-                          ),
-                          Text(
-                            context.tr('정상'),
-                            style: const TextStyle(
-                              color: Colors.white24,
-                              fontSize: 10,
-                            ),
-                          ),
-                          Text(
-                            context.tr('과체중'),
-                            style: const TextStyle(
-                              color: Colors.white24,
-                              fontSize: 10,
-                            ),
-                          ),
-                          Text(
-                            context.tr('비만'),
-                            style: const TextStyle(
-                              color: Colors.white24,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ProfileMetricCard(
-                        label: context.tr('기초대사량'),
-                        sublabel: 'BMR',
-                        value: _bmr!.toStringAsFixed(0),
-                        unit: 'kcal',
-                        icon: Icons.favorite_border,
-                        color: Colors.white70,
-                        tooltip: context.tr(
-                          '아무것도 하지 않아도\n심장 박동, 호흡, 체온 유지 등\n생명 활동에 소비되는 최소 칼로리예요.\n\n해리스-베네딕트 공식으로 계산되며\n성별·나이·키·몸무게를 기반으로 합니다.',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ProfileMetricCard(
-                        label: context.tr('일일 권장칼로리'),
-                        sublabel: 'TDEE',
-                        value: _tdee!.toStringAsFixed(0),
-                        unit: 'kcal',
-                        icon: Icons.local_fire_department_outlined,
-                        color: Colors.deepOrange,
-                        tooltip: context.tr(
-                          '하루 동안 실제로 소비하는\n총 칼로리예요.\n\nBMR × 활동량 계수로 산출되며\n이 수치가 음식 분석 시\n칼로리 기준선으로 사용됩니다.',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    context.tr('* 해리스-베네딕트 공식 기반 추정치입니다. 개인차가 있을 수 있어요.'),
-                    style: TextStyle(
-                      color: Colors.white24,
-                      fontSize: 11,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
+                ProfileMetabolismSummary(bmi: _bmi!, bmr: _bmr!, tdee: _tdee!),
 
                 // ─── 매크로 목표 ──────────────────────────────
                 ProfileSectionHeader(title: context.tr('매크로 목표')),
