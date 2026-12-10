@@ -4,6 +4,7 @@ import 'package:bitelens/l10n/app_locale.dart';
 import '../services/database_service.dart';
 import '../widgets/profile_components.dart';
 import '../widgets/profile_metabolism_summary.dart';
+import '../widgets/profile_macro_goals.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -393,113 +394,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (_bmi != null && _bmr != null && _tdee != null) ...[
                 ProfileMetabolismSummary(bmi: _bmi!, bmr: _bmr!, tdee: _tdee!),
 
-                // ─── 매크로 목표 ──────────────────────────────
-                ProfileSectionHeader(title: context.tr('매크로 목표')),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('목표 비율'),
-                        style: TextStyle(
-                          color: Colors.white30,
-                          fontSize: 11,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: _macroPresets.keys.map((preset) {
-                          final sel = preset == _selectedMacroPreset;
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: GestureDetector(
-                                onTap: () => _setMacroPreset(preset),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: sel
-                                        ? Colors.deepOrange
-                                        : Colors.white.withValues(alpha: 0.05),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: sel
-                                          ? Colors.deepOrange
-                                          : Colors.white.withValues(
-                                              alpha: 0.08,
-                                            ),
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      context.tr(preset),
-                                      style: TextStyle(
-                                        color: sel
-                                            ? Colors.white
-                                            : Colors.white54,
-                                        fontSize: 13,
-                                        fontWeight: sel
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MacroGoalColumn(
-                              label: context.tr('탄수화물'),
-                              grams: _carbGoal,
-                              color: Colors.blue.shade300,
-                            ),
-                          ),
-                          Expanded(
-                            child: MacroGoalColumn(
-                              label: context.tr('단백질'),
-                              grams: _proteinGoal,
-                              color: Colors.green.shade400,
-                            ),
-                          ),
-                          Expanded(
-                            child: MacroGoalColumn(
-                              label: context.tr('지방'),
-                              grams: _fatGoal,
-                              color: Colors.orange.shade300,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        context.tr('TDEE와 선택한 비율로 계산된 하루 목표량이에요'),
-                        style: TextStyle(
-                          color: Colors.white24,
-                          fontSize: 11,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
+                ProfileMacroGoals(
+                  presets: _macroPresets.keys.toList(),
+                  selectedPreset: _selectedMacroPreset,
+                  carbs: _carbGoal,
+                  protein: _proteinGoal,
+                  fat: _fatGoal,
+                  onPresetSelected: _setMacroPreset,
                 ),
                 const SizedBox(height: 24),
               ] else ...[
