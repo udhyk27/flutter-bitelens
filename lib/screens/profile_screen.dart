@@ -5,6 +5,7 @@ import '../services/database_service.dart';
 import '../widgets/profile_components.dart';
 import '../widgets/profile_metabolism_summary.dart';
 import '../widgets/profile_macro_goals.dart';
+import '../widgets/profile_weight_log_history.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -512,172 +513,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 12),
 
-              if (_weightLog.isNotEmpty) ...[
-                // 미니 라인 차트
-                Container(
-                  width: double.infinity,
-                  height: 140,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: ProfileWeightChart(logs: _weightLog),
-                ),
-                const SizedBox(height: 12),
-
-                // 기록 목록 (최근 10개)
-                Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Column(
-                      children: () {
-                        final reversed = _weightLog.reversed.take(10).toList();
-                        return reversed.asMap().entries.map((entry) {
-                          final i = entry.key;
-                          final row = entry.value;
-                          final weight = (row['weight'] as num).toDouble();
-                          final date = DateTime.parse(
-                            row['logged_at'] as String,
-                          );
-                          final dateStr = '${date.month}/${date.day}';
-                          final timeStr =
-                              '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-
-                          double? diff;
-                          if (i + 1 < reversed.length) {
-                            diff =
-                                weight -
-                                (reversed[i + 1]['weight'] as num).toDouble();
-                          }
-
-                          return Dismissible(
-                            key: Key('weight_${row['id']}'),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              color: Colors.red.shade900.withValues(alpha: 0.5),
-                              child: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
-                                size: 20,
-                              ),
-                            ),
-                            onDismissed: (_) =>
-                                _deleteWeightLog(row['id'] as int),
-                            child: Column(
-                              children: [
-                                if (i > 0)
-                                  Container(
-                                    margin: const EdgeInsets.only(left: 54),
-                                    height: 0.5,
-                                    color: Colors.white.withValues(alpha: 0.05),
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 38,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              dateStr,
-                                              style: const TextStyle(
-                                                color: Colors.white54,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                            Text(
-                                              timeStr,
-                                              style: const TextStyle(
-                                                color: Colors.white24,
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        '${weight.toStringAsFixed(1)} kg',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      if (diff != null)
-                                        Text(
-                                          diff > 0
-                                              ? '+${diff.toStringAsFixed(1)}'
-                                              : diff.toStringAsFixed(1),
-                                          style: TextStyle(
-                                            color: diff > 0
-                                                ? Colors.red.shade300
-                                                : Colors.green.shade400,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      const Spacer(),
-                                      const Icon(
-                                        Icons.chevron_left,
-                                        color: Colors.white12,
-                                        size: 16,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList();
-                      }(),
-                    ),
-                  ),
-                ),
-              ] else ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111111),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(Icons.show_chart, color: Colors.white12, size: 32),
-                      SizedBox(height: 10),
-                      Text(
-                        context.tr('기록을 추가하면 추이 그래프가 표시됩니다'),
-                        style: TextStyle(color: Colors.white24, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ProfileWeightLogHistory(
+                logs: _weightLog,
+                onDelete: _deleteWeightLog,
+              ),
             ],
           ),
         ),
