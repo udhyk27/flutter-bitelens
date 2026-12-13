@@ -24,6 +24,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   double? _bmi;
   double? _bmr;
   double? _tdee;
+  String? _ageError;
+  String? _heightError;
+  String? _weightError;
+  String? _weightLogError;
 
   String _selectedMacroPreset = '밸런스';
   double? _carbGoal; // g
@@ -111,10 +115,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_fatGoal != null) await prefs.setDouble('fat_goal', _fatGoal!);
   }
 
+  String? _rangeError(String value, double min, double max, String message) {
+    final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
+    return parsed == null || parsed < min || parsed > max ? message : null;
+  }
+
+  bool get _hasValidBodyInfo =>
+      _rangeError(_ageController.text, 1, 120, '') == null &&
+      _rangeError(_heightController.text, 50, 250, '') == null &&
+      _rangeError(_weightController.text, 2, 400, '') == null;
+
+  Future<void> _onBodyFieldChanged(String field, String value) async {
+    setState(() {
+      switch (field) {
+        case 'age':
+          _ageError = _rangeError(value, 1, 120, '1~120세 범위로 입력해주세요');
+        case 'height':
+          _heightError = _rangeError(value, 50, 250, '50~250cm 범위로 입력해주세요');
+        case 'weight':
+          _weightError = _rangeError(value, 2, 400, '2~400kg 범위로 입력해주세요');
+      }
+    });
+    _calculate();
+    if (_hasValidBodyInfo) await _saveBodyInfo();
+  }
+
   void _calculate() {
-    final age = double.tryParse(_ageController.text);
-    final height = double.tryParse(_heightController.text);
-    final weight = double.tryParse(_weightController.text);
+    final age = double.tryParse(
+      _ageController.text.trim().replaceAll(',', '.'),
+    );
+    final height = double.tryParse(
+      _heightController.text.trim().replaceAll(',', '.'),
+    );
+    final weight = double.tryParse(
+      _weightController.text.trim().replaceAll(',', '.'),
+    );
 
     // 현실적 범위를 벗어난 입력은 계산하지 않음(극단값으로 인한 왜곡 방지)
     final valid =
@@ -164,13 +199,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (preset == _selectedMacroPreset) return;
     setState(() => _selectedMacroPreset = preset);
     _calculate();
-    await _saveBodyInfo();
+    if (_hasValidBodyInfo) await _saveBodyInfo();
   }
 
   Future<void> _addWeightLog() async {
     final raw = _logWeightController.text.trim().replaceAll(',', '.');
     final val = double.tryParse(raw);
-    if (val == null || val < 2 || val > 400) return;
+    if (val == null || val < 2 || val > 400) {
+      setState(() => _weightLogError = '2~400kg 범위로 입력해주세요');
+      return;
+    }
+    setState(() => _weightLogError = null);
     await DatabaseHelper.instance.insertWeight(val);
     _logWeightController.clear();
     await _loadWeightLog();
@@ -288,7 +327,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           onChanged: (val) async {
                             setState(() => _selectedGender = val);
                             _calculate();
-                            await _saveBodyInfo();
+                            if (_hasValidBodyInfo) await _saveBodyInfo();
                           },
                         ),
                       ],
@@ -303,10 +342,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             controller: _ageController,
                             label: context.tr('나이'),
                             unit: context.tr('세'),
-                            onChanged: (_) async {
-                              _calculate();
-                              await _saveBodyInfo();
-                            },
+                            errorText: _ageError == null
+                                ? null
+                                : context.tr(_ageError!),
+                            onChanged: (value) =>
+                                _onBodyFieldChanged('age', value),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -315,10 +355,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             controller: _heightController,
                             label: context.tr('키'),
                             unit: 'cm',
-                            onChanged: (_) async {
-                              _calculate();
-                              await _saveBodyInfo();
-                            },
+                            errorText: _heightError == null
+                                ? null
+                                : context.tr(_heightError!),
+                            onChanged: (value) =>
+                                _onBodyFieldChanged('height', value),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -327,10 +368,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             controller: _weightController,
                             label: context.tr('몸무게'),
                             unit: 'kg',
-                            onChanged: (_) async {
-                              _calculate();
-                              await _saveBodyInfo();
-                            },
+                            errorText: _weightError == null
+                                ? null
+                                : context.tr(_weightError!),
+                            onChanged: (value) =>
+                                _onBodyFieldChanged('weight', value),
                           ),
                         ),
                       ],
@@ -379,7 +421,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             if (val != null) {
                               setState(() => _selectedActivity = val);
                               _calculate();
-                              await _saveBodyInfo();
+                              if (_hasValidBodyInfo) await _saveBodyInfo();
                             }
                           },
                         ),
@@ -443,72 +485,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 12),
 
               // 입력 행
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111111),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.06),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF111111),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _weightLogError == null
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.deepOrange.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.add_circle_outline,
+                          color: _weightLogError == null
+                              ? Colors.white38
+                              : Colors.deepOrange,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _logWeightController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                            ),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: context.tr('오늘 몸무게 입력 (kg)'),
+                              hintStyle: TextStyle(
+                                color: Colors.white24,
+                                fontSize: 14,
+                              ),
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: (_) {
+                              if (_weightLogError != null) {
+                                setState(() => _weightLogError = null);
+                              }
+                            },
+                            onSubmitted: (_) => _addWeightLog(),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _addWeightLog,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.deepOrange,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              context.tr('기록'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.add_circle_outline,
-                      color: Colors.white38,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _logWeightController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
+                  if (_weightLogError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, top: 8),
+                      child: Text(
+                        context.tr(_weightLogError!),
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                        ),
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: context.tr('오늘 몸무게 입력 (kg)'),
-                          hintStyle: TextStyle(
-                            color: Colors.white24,
-                            fontSize: 14,
-                          ),
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                        onSubmitted: (_) => _addWeightLog(),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: _addWeightLog,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
                           color: Colors.deepOrange,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          context.tr('기록'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          fontSize: 12,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
 
               const SizedBox(height: 12),

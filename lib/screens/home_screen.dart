@@ -230,121 +230,125 @@ class _HomeScreenState extends State<HomeScreen>
                 final frameSize = (constraints.maxWidth * 0.68)
                     .clamp(190.0, isCompact ? 235.0 : 280.0)
                     .toDouble();
-                final horizontalPadding = constraints.maxWidth < 360 ? 20.0 : 32.0;
+                final horizontalPadding = constraints.maxWidth < 360
+                    ? 20.0
+                    : 32.0;
                 final hasTodaySummary = _todayCalories > 0 || _tdee != null;
 
                 return Stack(
                   children: [
-                Positioned.fill(child: CameraPreview(controller!)),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 160,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.7),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 220,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.85),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment(0, isCompact ? -0.18 : -0.08),
-                  child: HomeScanFrame(size: frameSize),
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        0,
-                        horizontalPadding,
-                        isCompact ? 16 : 28,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                          if (hasTodaySummary && !isCompact)
-                            HomeTodayCalBanner(
-                              todayCalories: _todayCalories,
-                              tdee: _tdee,
-                              carbs: _todayCarbs,
-                              protein: _todayProtein,
-                              fat: _todayFat,
-                              carbGoal: _carbGoal,
-                              proteinGoal: _proteinGoal,
-                              fatGoal: _fatGoal,
-                            ),
-                          if (hasTodaySummary && !isCompact)
-                            const SizedBox(height: 12),
-                          Text(
-                            context.tr('음식을 프레임에 맞춰주세요'),
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 13,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                          SizedBox(height: isCompact ? 16 : 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              HomeGalleryButton(onTap: _pickFromGallery),
-                              SizedBox(width: isCompact ? 24 : 36),
-                              ScaleTransition(
-                                scale: _pulseAnimation,
-                                child: HomeShutterButton(onTap: _takePicture),
-                              ),
-                              SizedBox(width: isCompact ? 24 : 36),
-                              const SizedBox(width: 56),
+                    Positioned.fill(child: CameraPreview(controller!)),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 160,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.7),
+                              Colors.transparent,
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            context.tr('분석 결과는 참고용입니다'),
-                            style: TextStyle(
-                              color: Colors.white24,
-                              fontSize: 11,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          ],
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      height: 220,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.85),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment(0, isCompact ? -0.18 : -0.08),
+                      child: HomeScanFrame(size: frameSize),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalPadding,
+                            0,
+                            horizontalPadding,
+                            isCompact ? 16 : 28,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (hasTodaySummary && !isCompact)
+                                  HomeTodayCalBanner(
+                                    todayCalories: _todayCalories,
+                                    tdee: _tdee,
+                                    carbs: _todayCarbs,
+                                    protein: _todayProtein,
+                                    fat: _todayFat,
+                                    carbGoal: _carbGoal,
+                                    proteinGoal: _proteinGoal,
+                                    fatGoal: _fatGoal,
+                                  ),
+                                if (hasTodaySummary && !isCompact)
+                                  const SizedBox(height: 12),
+                                Text(
+                                  context.tr('음식을 프레임에 맞춰주세요'),
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 13,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                                SizedBox(height: isCompact ? 16 : 24),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    HomeGalleryButton(onTap: _pickFromGallery),
+                                    SizedBox(width: isCompact ? 24 : 36),
+                                    ScaleTransition(
+                                      scale: _pulseAnimation,
+                                      child: HomeShutterButton(
+                                        onTap: _takePicture,
+                                      ),
+                                    ),
+                                    SizedBox(width: isCompact ? 24 : 36),
+                                    const SizedBox(width: 56),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  context.tr('분석 결과는 참고용입니다'),
+                                  style: TextStyle(
+                                    color: Colors.white24,
+                                    fontSize: 11,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             )

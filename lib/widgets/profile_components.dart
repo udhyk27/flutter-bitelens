@@ -226,12 +226,14 @@ class BodyInputField extends StatelessWidget {
   final TextEditingController controller;
   final String label, unit;
   final ValueChanged<String> onChanged;
+  final String? errorText;
   const BodyInputField({
     super.key,
     required this.controller,
     required this.label,
     required this.unit,
     required this.onChanged,
+    this.errorText,
   });
 
   @override
@@ -252,7 +254,11 @@ class BodyInputField extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(
+              color: errorText == null
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.deepOrange.withValues(alpha: 0.8),
+            ),
           ),
           child: TextField(
             controller: controller,
@@ -271,6 +277,18 @@ class BodyInputField extends StatelessWidget {
             ),
           ),
         ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 5, left: 2),
+            child: Text(
+              errorText!,
+              style: const TextStyle(
+                color: Colors.deepOrange,
+                fontSize: 10,
+                height: 1.25,
+              ),
+            ),
+          ),
       ],
     );
   }
