@@ -224,8 +224,17 @@ class _HomeScreenState extends State<HomeScreen>
       body: _cameraPermissionDenied
           ? CameraPermissionDeniedView(onOpenSettings: _openAppSettings)
           : _isInitialized
-          ? Stack(
-              children: [
+          ? LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompact = constraints.maxHeight < 700;
+                final frameSize = (constraints.maxWidth * 0.68)
+                    .clamp(190.0, isCompact ? 235.0 : 280.0)
+                    .toDouble();
+                final horizontalPadding = constraints.maxWidth < 360 ? 20.0 : 32.0;
+                final hasTodaySummary = _todayCalories > 0 || _tdee != null;
+
+                return Stack(
+                  children: [
                 Positioned.fill(child: CameraPreview(controller!)),
                 Positioned(
                   top: 0,
@@ -263,18 +272,28 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                 ),
-                Center(child: HomeScanFrame()),
+                Align(
+                  alignment: Alignment(0, isCompact ? -0.18 : -0.08),
+                  child: HomeScanFrame(size: frameSize),
+                ),
                 Positioned(
                   bottom: 0,
                   left: 0,
                   right: 0,
                   child: SafeArea(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(40, 0, 40, 32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_todayCalories > 0 || _tdee != null)
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPadding,
+                        0,
+                        horizontalPadding,
+                        isCompact ? 16 : 28,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                          if (hasTodaySummary && !isCompact)
                             HomeTodayCalBanner(
                               todayCalories: _todayCalories,
                               tdee: _tdee,
@@ -285,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen>
                               proteinGoal: _proteinGoal,
                               fatGoal: _fatGoal,
                             ),
-                          if (_todayCalories > 0 || _tdee != null)
+                          if (hasTodaySummary && !isCompact)
                             const SizedBox(height: 12),
                           Text(
                             context.tr('음식을 프레임에 맞춰주세요'),
@@ -295,18 +314,18 @@ class _HomeScreenState extends State<HomeScreen>
                               letterSpacing: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 28),
+                          SizedBox(height: isCompact ? 16 : 24),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               HomeGalleryButton(onTap: _pickFromGallery),
-                              const SizedBox(width: 36),
+                              SizedBox(width: isCompact ? 24 : 36),
                               ScaleTransition(
                                 scale: _pulseAnimation,
                                 child: HomeShutterButton(onTap: _takePicture),
                               ),
-                              const SizedBox(width: 36),
+                              SizedBox(width: isCompact ? 24 : 36),
                               const SizedBox(width: 56),
                             ],
                           ),
@@ -319,12 +338,15 @@ class _HomeScreenState extends State<HomeScreen>
                               letterSpacing: 0.5,
                             ),
                           ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ],
+                );
+              },
             )
           : const Center(
               child: CircularProgressIndicator(

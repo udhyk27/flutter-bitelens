@@ -4,11 +4,14 @@ import "package:bitelens/l10n/app_locale.dart";
 // ─── 위젯들 ───────────────────────────────────────────────────────────
 
 class HomeScanFrame extends StatelessWidget {
-  const HomeScanFrame({super.key});
+  final double size;
+
+  const HomeScanFrame({super.key, required this.size});
+
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 260,
-    height: 260,
+    width: size,
+    height: size,
     child: CustomPaint(painter: _FramePainter()),
   );
 }
