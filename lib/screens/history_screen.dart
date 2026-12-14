@@ -400,10 +400,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             letterSpacing: 1,
                                           ),
                                         ),
-                                        const SizedBox(width: 10),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          '${items.length}',
+                                          style: const TextStyle(
+                                            color: Colors.white24,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
                                         Container(
                                           height: 0.5,
-                                          width: 20,
+                                          width: 16,
                                           color: Colors.white12,
                                         ),
                                         const Spacer(),

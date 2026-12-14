@@ -226,17 +226,18 @@ class HistoryCard extends StatelessWidget {
     final carbs = NutritionParser.carbs(result);
     final protein = NutritionParser.protein(result);
     final fat = NutritionParser.fat(result);
-    final mealLabel = context.tr(meal ?? NutritionParser.mealType(createdAt));
-    final mealColor = mealColorFor(mealLabel);
+    final mealValue = meal ?? NutritionParser.mealType(createdAt);
+    final mealLabel = context.tr(mealValue);
+    final mealColor = mealColorFor(mealValue);
     final portion = NutritionParser.portion(result);
 
     return GestureDetector(
       onTap: () => _showDetailSheet(context),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
+        margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: const Color(0xFF111111),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
         ),
         child: Row(
@@ -244,11 +245,11 @@ class HistoryCard extends StatelessWidget {
             // 썸네일
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(16),
+                left: Radius.circular(12),
               ),
               child: SizedBox(
-                width: 86,
-                height: 86,
+                width: 78,
+                height: 82,
                 child: File(imagePath).existsSync()
                     ? Image.file(File(imagePath), fit: BoxFit.cover)
                     : Container(
@@ -265,13 +266,29 @@ class HistoryCard extends StatelessWidget {
             // 내용
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+                padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        // 식사 시간대 뱃지
+                        Expanded(
+                          child: Text(
+                            foodName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
@@ -291,54 +308,28 @@ class HistoryCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            foodName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
                         Text(
                           time,
                           style: const TextStyle(
                             color: Colors.white24,
-                            fontSize: 11,
+                            fontSize: 10,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.deepOrange.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            calories,
-                            style: const TextStyle(
-                              color: Colors.deepOrange,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        const Spacer(),
+                        Text(
+                          calories,
+                          style: const TextStyle(
+                            color: Colors.deepOrange,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         if (portion != 1.0) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 5),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 3,
+                              horizontal: 5,
+                              vertical: 2,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.08),
@@ -348,7 +339,7 @@ class HistoryCard extends StatelessWidget {
                               '×${portion == portion.roundToDouble() ? portion.toInt() : portion}',
                               style: const TextStyle(
                                 color: Colors.white54,
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -356,7 +347,7 @@ class HistoryCard extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Flexible(
@@ -389,7 +380,7 @@ class HistoryCard extends StatelessWidget {
               ),
             ),
 
-            // 즐겨찾기 + 삭제
+            // 빠른 즐겨찾기와 보조 동작
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -403,15 +394,51 @@ class HistoryCard extends StatelessWidget {
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(),
                 ),
-                IconButton(
-                  onPressed: onDelete,
+                PopupMenuButton<_HistoryCardAction>(
+                  color: const Color(0xFF242424),
                   icon: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.white12,
+                    Icons.more_vert,
+                    color: Colors.white24,
                     size: 18,
                   ),
                   padding: const EdgeInsets.all(4),
                   constraints: const BoxConstraints(),
+                  onSelected: (action) {
+                    if (action == _HistoryCardAction.edit) {
+                      onEdit();
+                    } else {
+                      onDelete();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _HistoryCardAction.edit,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.edit_outlined, size: 18),
+                          const SizedBox(width: 10),
+                          Text(context.tr('수정')),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: _HistoryCardAction.delete,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.delete_outline,
+                            color: Colors.deepOrange,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            context.tr('삭제'),
+                            style: const TextStyle(color: Colors.deepOrange),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -576,6 +603,8 @@ class HistoryCard extends StatelessWidget {
     );
   }
 }
+
+enum _HistoryCardAction { edit, delete }
 
 // ─── 영양소 카드 (바텀시트 상세용) ───────────────────────────────────
 
