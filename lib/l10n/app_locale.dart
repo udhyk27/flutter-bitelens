@@ -242,6 +242,8 @@ const _english = <String, String>{
       'All analysis history will be deleted.\nThis action cannot be undone.',
   '취소': 'Cancel',
   '삭제': 'Delete',
+  '수정': 'Edit',
+  '건': ' entries',
   '분석 사진과 기록, 체중 기록, 프로필, 앱 설정이 모두 삭제됩니다.\n이 작업은 되돌릴 수 없어요.':
       'Analysis photos and history, weight history, profile, and app settings will be deleted.\nThis action cannot be undone.',
   '모든 앱 데이터를 삭제했어요.': 'All app data has been deleted.',
@@ -437,6 +439,8 @@ const _japanese = <String, String>{
   '모든 분석 기록이 삭제됩니다.\n이 작업은 되돌릴 수 없어요.': 'すべての分析履歴が削除されます。\nこの操作は取り消せません。',
   '취소': 'キャンセル',
   '삭제': '削除',
+  '수정': '編集',
+  '건': '件',
   '분석 사진과 기록, 체중 기록, 프로필, 앱 설정이 모두 삭제됩니다.\n이 작업은 되돌릴 수 없어요.':
       '分析写真と履歴、体重履歴、プロフィール、アプリ設定がすべて削除されます。\nこの操作は取り消せません。',
   '모든 앱 데이터를 삭제했어요.': 'すべてのアプリデータを削除しました。',

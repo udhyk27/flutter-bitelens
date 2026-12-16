@@ -417,7 +417,10 @@ class HistoryCard extends StatelessWidget {
                         children: [
                           const Icon(Icons.edit_outlined, size: 18),
                           const SizedBox(width: 10),
-                          Text(context.tr('수정')),
+                          Text(
+                            context.tr('수정'),
+                            style: const TextStyle(color: Colors.white70),
+                          ),
                         ],
                       ),
                     ),

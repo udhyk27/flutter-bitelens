@@ -402,7 +402,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
-                                          '${items.length}',
+                                          '${items.length}${context.tr('건')}',
                                           style: const TextStyle(
                                             color: Colors.white24,
                                             fontSize: 11,
