@@ -197,21 +197,28 @@ class GenderToggle extends StatelessWidget {
       child: Row(
         children: ['남성', '여성'].map((g) {
           final selected = value == g;
-          return GestureDetector(
-            onTap: () => onChanged(g),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: selected ? Colors.deepOrange : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                context.tr(g),
-                style: TextStyle(
-                  color: selected ? Colors.white : Colors.white38,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          return Semantics(
+            button: true,
+            selected: selected,
+            label: context.tr(g),
+            child: GestureDetector(
+              onTap: () => onChanged(g),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? Colors.deepOrange : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  context.tr(g),
+                  style: TextStyle(
+                    color: selected ? Colors.white : Colors.white38,
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
                 ),
               ),
             ),

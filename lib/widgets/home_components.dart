@@ -95,20 +95,27 @@ class HomeGalleryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white24, width: 1.5),
-          color: Colors.white10,
-        ),
-        child: const Icon(
-          Icons.photo_library_outlined,
-          color: Colors.white70,
-          size: 24,
+    return Semantics(
+      button: true,
+      label: context.tr('갤러리에서 사진 선택'),
+      child: Tooltip(
+        message: context.tr('갤러리에서 사진 선택'),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white24, width: 1.5),
+              color: Colors.white10,
+            ),
+            child: const Icon(
+              Icons.photo_library_outlined,
+              color: Colors.white70,
+              size: 24,
+            ),
+          ),
         ),
       ),
     );
@@ -121,23 +128,30 @@ class HomeShutterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 80,
-        height: 80,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 3),
-          color: Colors.transparent,
-        ),
-        child: Center(
+    return Semantics(
+      button: true,
+      label: context.tr('음식 사진 촬영'),
+      child: Tooltip(
+        message: context.tr('음식 사진 촬영'),
+        child: GestureDetector(
+          onTap: onTap,
           child: Container(
-            width: 62,
-            height: 62,
-            decoration: const BoxDecoration(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              border: Border.all(color: Colors.white, width: 3),
+              color: Colors.transparent,
+            ),
+            child: Center(
+              child: Container(
+                width: 62,
+                height: 62,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ),
         ),

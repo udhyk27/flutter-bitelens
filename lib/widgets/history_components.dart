@@ -231,222 +231,235 @@ class HistoryCard extends StatelessWidget {
     final mealColor = mealColorFor(mealValue);
     final portion = NutritionParser.portion(result);
 
-    return GestureDetector(
-      onTap: () => _showDetailSheet(context),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF111111),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-        ),
-        child: Row(
-          children: [
-            // 썸네일
-            ClipRRect(
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(12),
-              ),
-              child: SizedBox(
-                width: 78,
-                height: 82,
-                child: File(imagePath).existsSync()
-                    ? Image.file(File(imagePath), fit: BoxFit.cover)
-                    : Container(
-                        color: const Color(0xFF1E1E1E),
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          color: Colors.white12,
-                          size: 24,
+    return Semantics(
+      button: true,
+      label: '$foodName, $calories, $mealLabel, $time',
+      hint: context.tr('기록 상세 보기'),
+      child: GestureDetector(
+        onTap: () => _showDetailSheet(context),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF111111),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          ),
+          child: Row(
+            children: [
+              // 썸네일
+              ClipRRect(
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(12),
+                ),
+                child: SizedBox(
+                  width: 78,
+                  height: 82,
+                  child: File(imagePath).existsSync()
+                      ? Image.file(File(imagePath), fit: BoxFit.cover)
+                      : Container(
+                          color: const Color(0xFF1E1E1E),
+                          child: const Icon(
+                            Icons.image_not_supported,
+                            color: Colors.white12,
+                            size: 24,
+                          ),
                         ),
-                      ),
+                ),
               ),
-            ),
 
-            // 내용
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            foodName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: mealColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            mealLabel,
-                            style: TextStyle(
-                              color: mealColor,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
+              // 내용
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 2, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              foodName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          time,
-                          style: const TextStyle(
-                            color: Colors.white24,
-                            fontSize: 10,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          calories,
-                          style: const TextStyle(
-                            color: Colors.deepOrange,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (portion != 1.0) ...[
-                          const SizedBox(width: 5),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
+                              horizontal: 6,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(6),
+                              color: mealColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              '×${portion == portion.roundToDouble() ? portion.toInt() : portion}',
-                              style: const TextStyle(
-                                color: Colors.white54,
-                                fontSize: 10,
+                              mealLabel,
+                              style: TextStyle(
+                                color: mealColor,
+                                fontSize: 9,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
+                          const SizedBox(width: 6),
+                          Text(
+                            time,
+                            style: const TextStyle(
+                              color: Colors.white24,
+                              fontSize: 10,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            calories,
+                            style: const TextStyle(
+                              color: Colors.deepOrange,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (portion != 1.0) ...[
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '×${portion == portion.roundToDouble() ? portion.toInt() : portion}',
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: NutritionBadge(
-                            label: context.tr('탄'),
-                            value: carbs,
-                            color: Colors.blue.shade300,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: NutritionBadge(
+                              label: context.tr('탄'),
+                              value: carbs,
+                              color: Colors.blue.shade300,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: NutritionBadge(
-                            label: context.tr('단'),
-                            value: protein,
-                            color: Colors.green.shade400,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: NutritionBadge(
+                              label: context.tr('단'),
+                              value: protein,
+                              color: Colors.green.shade400,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: NutritionBadge(
-                            label: context.tr('지'),
-                            value: fat,
-                            color: Colors.orange.shade300,
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: NutritionBadge(
+                              label: context.tr('지'),
+                              value: fat,
+                              color: Colors.orange.shade300,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            // 빠른 즐겨찾기와 보조 동작
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: onFavoriteToggle,
-                  icon: Icon(
-                    isFavorite ? Icons.star : Icons.star_outline,
-                    color: isFavorite ? Colors.amber : Colors.white12,
-                    size: 18,
-                  ),
-                  padding: const EdgeInsets.all(4),
-                  constraints: const BoxConstraints(),
-                ),
-                PopupMenuButton<_HistoryCardAction>(
-                  color: const Color(0xFF242424),
-                  icon: const Icon(
-                    Icons.more_vert,
-                    color: Colors.white24,
-                    size: 18,
-                  ),
-                  padding: const EdgeInsets.all(4),
-                  constraints: const BoxConstraints(),
-                  onSelected: (action) {
-                    if (action == _HistoryCardAction.edit) {
-                      onEdit();
-                    } else {
-                      onDelete();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _HistoryCardAction.edit,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit_outlined, size: 18),
-                          const SizedBox(width: 10),
-                          Text(
-                            context.tr('수정'),
-                            style: const TextStyle(color: Colors.white70),
-                          ),
-                        ],
-                      ),
+              // 빠른 즐겨찾기와 보조 동작
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: onFavoriteToggle,
+                    tooltip: context.tr(isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'),
+                    icon: Icon(
+                      isFavorite ? Icons.star : Icons.star_outline,
+                      color: isFavorite ? Colors.amber : Colors.white12,
+                      size: 18,
                     ),
-                    PopupMenuItem(
-                      value: _HistoryCardAction.delete,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.delete_outline,
-                            color: Colors.deepOrange,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            context.tr('삭제'),
-                            style: const TextStyle(color: Colors.deepOrange),
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.all(8),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
                     ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(width: 4),
-          ],
+                  ),
+                  PopupMenuButton<_HistoryCardAction>(
+                    color: const Color(0xFF242424),
+                    icon: const Icon(
+                      Icons.more_vert,
+                      color: Colors.white24,
+                      size: 18,
+                    ),
+                    tooltip: context.tr('더보기'),
+                    padding: const EdgeInsets.all(8),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    onSelected: (action) {
+                      if (action == _HistoryCardAction.edit) {
+                        onEdit();
+                      } else {
+                        onDelete();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: _HistoryCardAction.edit,
+                        child: Row(
+                          children: [
+                            const Icon(Icons.edit_outlined, size: 18),
+                            const SizedBox(width: 10),
+                            Text(
+                              context.tr('수정'),
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: _HistoryCardAction.delete,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.delete_outline,
+                              color: Colors.deepOrange,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              context.tr('삭제'),
+                              style: const TextStyle(color: Colors.deepOrange),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
         ),
       ),
     );

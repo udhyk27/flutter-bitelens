@@ -65,11 +65,13 @@ class HistorySearchFilterBar extends StatelessWidget {
                   ),
                 ),
                 if (searchQuery.isNotEmpty)
-                  GestureDetector(
-                    onTap: onClearSearch,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Icon(Icons.close, color: Colors.white38, size: 16),
+                  IconButton(
+                    onPressed: onClearSearch,
+                    tooltip: context.tr('검색어 지우기'),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white38,
+                      size: 16,
                     ),
                   ),
               ],
@@ -81,32 +83,38 @@ class HistorySearchFilterBar extends StatelessWidget {
               final selected = filter == dateFilter;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () => onDateFilterChanged(filter),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Colors.deepOrange
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: selected
-                            ? Colors.deepOrange
-                            : Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: Text(
-                      context.tr(filter.label),
-                      style: TextStyle(
-                        color: selected ? Colors.white : Colors.white54,
-                        fontSize: 12,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                child: Semantics(
+                  button: true,
+                  selected: selected,
+                  label: '${context.tr('기간 필터')} ${context.tr(filter.label)}',
+                  child: GestureDetector(
+                    onTap: () => onDateFilterChanged(filter),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Container(
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.deepOrange
+                              : Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: selected
+                                ? Colors.deepOrange
+                                : Colors.white.withValues(alpha: 0.08),
+                          ),
+                        ),
+                        child: Text(
+                          context.tr(filter.label),
+                          style: TextStyle(
+                            color: selected ? Colors.white : Colors.white54,
+                            fontSize: 12,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
                   ),
