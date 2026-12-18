@@ -256,8 +256,15 @@ class DatabaseHelper {
     final q = query?.trim() ?? '';
     if (q.isNotEmpty) {
       // 음식명 컬럼만 대상으로 검색(note·수치 등 전체 JSON 오매칭 방지)
-      clauses.add('food_name LIKE ?');
-      args.add('%$q%');
+      // LIKE의 %, _와 escape 문자 자체는 사용자가 실제로 입력한 문자로
+      // 취급해야 한다. 그렇지 않으면 "100%" 검색이 "100"으로 시작하는
+      // 모든 음식명을 반환한다.
+      final escaped = q
+          .replaceAll(r'\', r'\\')
+          .replaceAll('%', r'\%')
+          .replaceAll('_', r'\_');
+      clauses.add("food_name LIKE ? ESCAPE '\\'");
+      args.add('%$escaped%');
     }
     if (since != null) {
       clauses.add('created_at >= ?');

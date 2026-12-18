@@ -71,6 +71,29 @@ void main() {
     expect(await helper.getAnalysisCount(favoritesOnly: true), 2);
   });
 
+  test('검색어의 LIKE 와일드카드는 일반 문자로 처리한다', () async {
+    await db.insert('analysis_history', {
+      'image_path': '',
+      'food_name': '100% juice',
+      'calories': '110',
+      'result': '{}',
+      'created_at': '2026-11-23T12:00:00.000',
+      'is_favorite': 0,
+    });
+    await db.insert('analysis_history', {
+      'image_path': '',
+      'food_name': '100 fruit juice',
+      'calories': '110',
+      'result': '{}',
+      'created_at': '2026-11-23T11:00:00.000',
+      'is_favorite': 0,
+    });
+
+    final rows = await helper.getAnalysisHistoryPaged(query: '100%');
+
+    expect(rows.map((row) => row['food_name']), ['100% juice']);
+  });
+
   test('날짜별 칼로리 합계는 페이지와 무관하게 전체 기록을 합산한다', () async {
     expect(await helper.getDailyCalorieTotals(), {
       '2026-11-26': 395,
