@@ -94,6 +94,19 @@ void main() {
     expect(rows.map((row) => row['food_name']), ['100% juice']);
   });
 
+  test('레거시 자연어 분석 결과도 음식명으로 검색할 수 있다', () async {
+    await helper.insertAnalysis(
+      imagePath: '',
+      result: '음식 이름: 비빔밥\n칼로리: 650 kcal',
+    );
+
+    final rows = await helper.getAnalysisHistoryPaged(query: '비빔');
+
+    expect(rows, hasLength(1));
+    expect(rows.single['food_name'], '비빔밥');
+    expect(rows.single['calories'], '650');
+  });
+
   test('날짜별 칼로리 합계는 페이지와 무관하게 전체 기록을 합산한다', () async {
     expect(await helper.getDailyCalorieTotals(), {
       '2026-11-26': 395,

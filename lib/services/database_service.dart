@@ -1,9 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+
+import '../models/food_analysis.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -26,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE analysis_history (
@@ -91,27 +92,37 @@ class DatabaseHelper {
           }
           await batch.commit(noResult: true);
         }
+        if (oldVersion < 6) {
+          // v5까지는 JSON 형식만 음식명/칼로리 요약에 반영했다. 이전 자연어
+          // 분석 결과도 FoodAnalysis의 레거시 파서를 통해 백필해 검색 가능하게 한다.
+          final rows = await db.query(
+            'analysis_history',
+            columns: ['id', 'result'],
+          );
+          final batch = db.batch();
+          for (final r in rows) {
+            final result = r['result'] as String?;
+            if (result == null) continue;
+            final (foodName, calories) = _extractSummary(result);
+            if (foodName == null && calories == null) continue;
+            batch.update(
+              'analysis_history',
+              {'food_name': foodName, 'calories': calories?.toString()},
+              where: 'id = ?',
+              whereArgs: [r['id']],
+            );
+          }
+          await batch.commit(noResult: true);
+        }
       },
     );
   }
 
-  /// result(JSON 문자열)에서 검색·표시에 쓸 (음식명, 칼로리)를 추출.
-  /// 레거시 자연어 포맷이면 추출 실패 → (null, null) (검색 대상에서 제외됨).
+  /// result(JSON 또는 레거시 자연어)에서 검색·표시에 쓸 요약을 추출한다.
   (String?, int?) _extractSummary(String result) {
-    try {
-      final decoded = jsonDecode(result);
-      if (decoded is Map) {
-        final name = (decoded['foodName'] as Object?)?.toString().trim();
-        final cal = decoded['calories'];
-        return (
-          (name != null && name.isNotEmpty) ? name : null,
-          cal is num ? cal.round() : null,
-        );
-      }
-    } catch (_) {
-      // JSON이 아니면(레거시) 무시
-    }
-    return (null, null);
+    final analysis = FoodAnalysis.parse(result);
+    final name = analysis.foodName?.trim();
+    return ((name == null || name.isEmpty) ? null : name, analysis.calories);
   }
 
   // ─── 이미지 파일 영구 저장 ────────────────────────────────
